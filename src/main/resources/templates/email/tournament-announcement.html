@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Tournament Announcement</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+        .card { max-width: 600px; margin: 0 auto; background-color: #1e293b; border-radius: 12px; padding: 30px; border: 1px solid #334155; }
+        .title { color: #38bdf8; font-size: 24px; margin-bottom: 10px; }
+        .content { font-size: 16px; line-height: 1.6; color: #cbd5e1; margin: 20px 0; }
+        .btn { display: inline-block; background-color: #0284c7; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1 class="title" th:text="${title}">Tournament Announcement</h1>
+    <div class="content" th:utext="${message}">Announcement details go here...</div>
+    <a th:if="${actionUrl}" th:href="${actionUrl}" class="btn">View Details</a>
+</div>
+</body>
+</html>
