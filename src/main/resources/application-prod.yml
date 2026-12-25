@@ -1,0 +1,9 @@
+# Production overrides for mana-notification-service
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+notification:
+  jwt:
+    secret: ${JWT_SECRET}
