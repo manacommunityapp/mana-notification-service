@@ -50,8 +50,8 @@ public class UnifiedNotificationServiceImpl implements UnifiedNotificationServic
     private final WhatsAppProvider whatsAppProvider;
     private final SimpMessagingTemplate messagingTemplate;
 
+    // Not transactional: one resident's failed SMS would otherwise roll back the whole society's alert.
     @Override
-    @Transactional
     public List<UnifiedNotificationResult> handleDomainEvent(DomainEvent event) {
         log.info("Processing domain event: {} [id: {}]", event.getEventType(), event.getEventId());
 
@@ -84,7 +84,17 @@ public class UnifiedNotificationServiceImpl implements UnifiedNotificationServic
                     .actionUrl(actionUrl)
                     .build();
 
-            results.add(orchestrate(req));
+            try {
+                results.add(orchestrate(req));
+            } catch (Exception e) {
+                log.error("Could not notify user {} of {}: {}", recipientId, event.getEventType(), e.getMessage());
+                results.add(UnifiedNotificationResult.builder()
+                        .recipientUserId(recipientId)
+                        .category(rule.getCategory())
+                        .priority(effectivePriority)
+                        .channelReports(List.of())
+                        .build());
+            }
         }
 
         return results;
