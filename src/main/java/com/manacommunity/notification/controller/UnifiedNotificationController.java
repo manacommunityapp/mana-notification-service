@@ -37,18 +37,44 @@ public class UnifiedNotificationController {
             @AuthenticationPrincipal Object principal,
             Authentication auth) {
         if (!NotificationTenantSupport.isSuperOrInternal(auth, principal)) {
-            loggedInUserService.findUserById(request.getRecipientUserId()).ifPresent(target -> {
-                Long targetComm = target.getCommunity() != null ? target.getCommunity().getId() : null;
-                NotificationTenantSupport.verifySameCommunity(auth, principal, targetComm, "NotificationRecipient");
-            });
+            verifyRecipient(auth, principal, request.getRecipientUserId());
         }
         return ResponseEntity.ok(notificationService.orchestrate(request));
     }
 
     @PostMapping("/events")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN','COMMUNITY_ADMIN','INTERNAL_SERVICE')")
-    public ResponseEntity<List<UnifiedNotificationResult>> handleDomainEvent(@Valid @RequestBody DomainEvent event) {
+    public ResponseEntity<List<UnifiedNotificationResult>> handleDomainEvent(
+            @Valid @RequestBody DomainEvent event,
+            @AuthenticationPrincipal Object principal,
+            Authentication auth) {
+        if (!NotificationTenantSupport.isSuperOrInternal(auth, principal)) {
+            // An admin alerts their own society only; naming another one is refused.
+            event.setCommunityId(NotificationTenantSupport.resolveCommunityId(auth, principal, event.getCommunityId()));
+            verifyRecipient(auth, principal, event.getDirectRecipientUserId());
+            if (event.getTargetType() == null || "DIRECT_USER".equalsIgnoreCase(event.getTargetType())) {
+                verifyRecipient(auth, principal, numeric(event.getTargetId()));
+            }
+        }
         return ResponseEntity.ok(notificationService.handleDomainEvent(event));
+    }
+
+    private void verifyRecipient(Authentication auth, Object principal, Long recipientId) {
+        if (recipientId == null) {
+            return;
+        }
+        loggedInUserService.findUserById(recipientId).ifPresent(target -> {
+            Long targetComm = target.getCommunity() != null ? target.getCommunity().getId() : null;
+            NotificationTenantSupport.verifySameCommunity(auth, principal, targetComm, "NotificationRecipient");
+        });
+    }
+
+    private static Long numeric(String id) {
+        try {
+            return id == null ? null : Long.valueOf(id.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     @PostMapping("/retry/{auditLogId}")
