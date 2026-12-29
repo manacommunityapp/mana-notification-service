@@ -33,6 +33,8 @@ public class NotificationRecipientResolver {
             case "DIRECT_USER" -> directUser(targetId);
             case "TOWER" -> targetId == null ? List.of()
                     : activeMembers(event, u -> u.getTower() != null && targetId.equalsIgnoreCase(u.getTower().trim()));
+            case "FLAT" -> targetId == null ? List.of()
+                    : activeMembers(event, u -> matchesFlat(u, targetId));
             case "ROLE" -> targetId == null ? List.of() : activeMembers(event, u -> u.hasRole(targetId));
             case "COMMUNITY" -> activeMembers(event, u -> true);
             default -> {
@@ -40,6 +42,22 @@ public class NotificationRecipientResolver {
                 yield List.of();
             }
         };
+    }
+
+    private static boolean matchesFlat(AppUser user, String targetId) {
+        String flatNo = user.getFlatNo() == null ? null : user.getFlatNo().trim();
+        if (flatNo == null || flatNo.isEmpty()) {
+            return false;
+        }
+        if (targetId.equalsIgnoreCase(flatNo)) {
+            return true;
+        }
+        String block = user.getBlock() == null ? null : user.getBlock().trim();
+        if (block != null && !block.isEmpty() && targetId.equalsIgnoreCase(block + "-" + flatNo)) {
+            return true;
+        }
+        String tower = user.getTower() == null ? null : user.getTower().trim();
+        return tower != null && !tower.isEmpty() && targetId.equalsIgnoreCase(tower + "-" + flatNo);
     }
 
     private static List<Long> directUser(String targetId) {

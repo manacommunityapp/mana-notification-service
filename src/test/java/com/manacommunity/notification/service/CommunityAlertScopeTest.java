@@ -74,6 +74,25 @@ class CommunityAlertScopeTest {
     }
 
     @Test
+    void flatAlertMatchesFlatAndBlockPrefixInsideSociety() {
+        AppUser a402 = user(10, 1, "RESIDENT", "A");
+        a402.setBlock("A");
+        a402.setFlatNo("402");
+        AppUser b402 = user(11, 1, "RESIDENT", "B");
+        b402.setBlock("B");
+        b402.setFlatNo("402");
+        AppUser other = user(12, 1, "RESIDENT", "A");
+        other.setBlock("A");
+        other.setFlatNo("501");
+        when(users.findByCommunityIdAndIsActiveTrue(1L)).thenReturn(List.of(a402, b402, other));
+
+        assertThat(resolve(DomainEvent.builder().communityId(1L).targetType("FLAT").targetId("402").build()))
+                .containsExactly(10L, 11L);
+        assertThat(resolve(DomainEvent.builder().communityId(1L).targetType("FLAT").targetId("a-402").build()))
+                .containsExactly(10L);
+    }
+
+    @Test
     void alertWithoutASocietyIsRefused() {
         assertThatThrownBy(() -> resolve(DomainEvent.builder().build())).isInstanceOf(InvalidInputException.class);
     }
