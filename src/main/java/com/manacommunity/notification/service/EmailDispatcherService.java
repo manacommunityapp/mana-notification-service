@@ -35,8 +35,8 @@ public class EmailDispatcherService {
     public void sendEmail(Long communityId, Long userId, String to, String templateCode,
                           String subjectOverride, Map<String, Object> variables) {
         if (!props.mail().enabled()) {
-            log.info("Email dispatch disabled — logging request to {} [template: {}]", to, templateCode);
-            saveLog(communityId, userId, to, templateCode, subjectOverride, DeliveryStatus.SENT, null);
+            log.info("Email dispatch disabled — skipping send to {} [template: {}]", to, templateCode);
+            saveLog(communityId, userId, to, templateCode, subjectOverride, DeliveryStatus.SKIPPED_DISABLED, "MAIL_DISABLED");
             return;
         }
 
@@ -69,8 +69,8 @@ public class EmailDispatcherService {
             helper.setText(htmlBody, true);
 
             mailSender.send(mimeMessage);
-            log.info("Successfully sent email to {} via template {}", recipient, templateCode);
-            saveLog(communityId, userId, recipient, templateCode, subject, DeliveryStatus.DELIVERED, null);
+            log.info("Submitted email to {} via template {}", recipient, templateCode);
+            saveLog(communityId, userId, recipient, templateCode, subject, DeliveryStatus.SENT, null);
 
         } catch (Exception ex) {
             log.error("Failed to send email to {}: {}", recipient, ex.getMessage(), ex);

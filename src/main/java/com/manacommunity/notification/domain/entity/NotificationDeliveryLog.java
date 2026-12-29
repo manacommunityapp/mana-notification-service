@@ -65,6 +65,6 @@ public class NotificationDeliveryLog {
     }
 
     public enum DeliveryStatus {
-        QUEUED, SENT, DELIVERED, FAILED, BOUNCED
+        QUEUED, SENT, DELIVERED, FAILED, BOUNCED, SKIPPED_DISABLED
     }
 }
