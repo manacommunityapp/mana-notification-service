@@ -9,7 +9,7 @@ import java.time.Instant;
 /**
  * Persistent in-app inbox notification entry per user.
  */
-@Entity
+@Entity(name = "InboxNotification")
 @Table(name = "notifications", indexes = {
         @Index(name = "idx_notif_user_read",      columnList = "user_id, is_read"),
         @Index(name = "idx_notif_user_created",   columnList = "user_id, created_at"),

@@ -28,11 +28,20 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @EnableAsync
 @EnableScheduling
 @ConfigurationPropertiesScan
-@EntityScan(basePackages = {
-        "com.manacommunity.notification",
-        "com.manacommunity.common.model",
-        "com.manacommunity.common.user.model"
-})
+@EntityScan(
+        basePackages = {
+                "com.manacommunity.notification",
+                "com.manacommunity.common.user.model"
+        },
+        basePackageClasses = {
+                com.manacommunity.common.model.AuditLog.class,
+                com.manacommunity.common.model.Community.class,
+                com.manacommunity.common.model.CommunityModule.class,
+                com.manacommunity.common.model.Contact.class,
+                com.manacommunity.common.model.Role.class,
+                com.manacommunity.common.model.RolePermission.class
+        }
+)
 @EnableJpaRepositories(basePackages = {
         "com.manacommunity.notification",
         "com.manacommunity.common.repository",

@@ -24,22 +24,22 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     long countByUserIdAndReadFalseAndDismissedFalse(Long userId);
 
     @Modifying
-    @Query("UPDATE Notification n SET n.read = true, n.readAt = :readAt WHERE n.userId = :userId AND n.id IN :ids")
+    @Query("UPDATE InboxNotification n SET n.read = true, n.readAt = :readAt WHERE n.userId = :userId AND n.id IN :ids")
     int markAsRead(@Param("userId") Long userId, @Param("ids") List<Long> ids, @Param("readAt") Instant readAt);
 
     @Modifying
-    @Query("UPDATE Notification n SET n.read = true, n.readAt = :readAt WHERE n.userId = :userId AND n.read = false")
+    @Query("UPDATE InboxNotification n SET n.read = true, n.readAt = :readAt WHERE n.userId = :userId AND n.read = false")
     int markAllAsRead(@Param("userId") Long userId, @Param("readAt") Instant readAt);
 
     @Modifying
-    @Query("UPDATE Notification n SET n.dismissed = true WHERE n.userId = :userId AND n.id = :id")
+    @Query("UPDATE InboxNotification n SET n.dismissed = true WHERE n.userId = :userId AND n.id = :id")
     int dismiss(@Param("userId") Long userId, @Param("id") Long id);
 
     @Modifying
-    @Query("UPDATE Notification n SET n.dismissed = true WHERE n.userId = :userId AND n.dismissed = false")
+    @Query("UPDATE InboxNotification n SET n.dismissed = true WHERE n.userId = :userId AND n.dismissed = false")
     int dismissAll(@Param("userId") Long userId);
 
     @Modifying
-    @Query("DELETE FROM Notification n WHERE n.createdAt < :before")
+    @Query("DELETE FROM InboxNotification n WHERE n.createdAt < :before")
     int deleteExpired(@Param("before") Instant before);
 }
